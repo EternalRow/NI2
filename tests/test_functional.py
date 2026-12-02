@@ -1,3 +1,4 @@
+import pytest
 from src.models import Bill, Parameters, TenantBlacklistEntry, TenantSettlement, ApartmentSettlement, Transfer
 from src.manager import Manager
 
@@ -21,6 +22,10 @@ def test_debtors_calculation():
 
     debtors = manager.get_debtors('apart-polanka', 2025, 2)
     assert len(debtors) == 3
+
+    with pytest.raises(ValueError):
+        manager.get_debtors('apart-polanka', 2025, 13)
+        manager.get_debtors('apart-polanka', 2025, 0)
 
 
 def test_tax_calculation():
@@ -86,6 +91,13 @@ def test_apartment_has_any_bills():
     has_bills = manager.has_any_bills('apart-polanka', 2025, 3)
     assert has_bills == False
 
+    with pytest.raises(ValueError):
+        manager.has_any_bills('apart-polanka', 2025, 13)
+        manager.has_any_bills('apart-polanka', 2025, 0)
+
+    with pytest.raises(ValueError):
+        manager.has_any_bills('apart-nonexistent', 2025, 1)
+
 def test_min_max_transfer_amount():
     manager = Manager(Parameters())
 
@@ -145,3 +157,11 @@ def test_transfer_valid_with_tenant_agreement():
     is_valid = manager.check_transfers_tenant()
     assert is_valid == False
 
+def test_generate_apartment_events_report():
+    manager = Manager(Parameters())
+
+    with pytest.raises(ValueError):
+        manager.generate_apartment_events_report('apart-nonexistent', only_unsolved=False)
+
+    report = manager.generate_apartment_events_report('apart-polanka', only_unsolved=False)
+    assert len(report) == 3

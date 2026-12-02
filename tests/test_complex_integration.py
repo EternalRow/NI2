@@ -18,6 +18,7 @@ def test_apartment_costs():
 
     with pytest.raises(ValueError):
         manager.get_apartment_costs('apart-polanka', 2024, 13)
+    with pytest.raises(ValueError):
         manager.get_apartment_costs('apart-polanka', 2024, 0)
 
 
@@ -88,6 +89,17 @@ def test_settlement_creation():
     assert apartment_settlement.year == 2024
     assert apartment_settlement.total_due_pln == 0.0
 
+    with pytest.raises(ValueError):
+        manager.get_settlement('apart-polanka', 2024, 13)
+    with pytest.raises(ValueError):
+        manager.get_settlement('apart-polanka', 2024, 0)
+
+    apartment_settlement = manager.get_settlement('apart-poasdasdsalanka', 2024, 2)
+    assert apartment_settlement is None
+
+    apartment_settlement = manager.get_settlement('apart-polanka', 2024, 7)
+    assert apartment_settlement is None
+
 def test_tenants_settlements_creation():
     manager = Manager(Parameters())
     
@@ -120,3 +132,12 @@ def test_tenants_settlements_creation():
     tenants_settlements = manager.create_tenants_settlements(apartment_settlement)
     assert isinstance(tenants_settlements, list)
     assert len(tenants_settlements) == 0
+
+    with pytest.raises(ValueError):
+        apartment_settlement = manager.get_settlement('apart-polanka', 2025, 1)
+        apartment_settlement.month = 13
+        tenants_settlements = manager.create_tenants_settlements(apartment_settlement)
+
+    apartment_settlement = manager.get_settlement('apart-polanka', 2025, 1)
+    apartment_settlement.apartment = 'apart-nonexistent'
+    assert manager.create_tenants_settlements(apartment_settlement) is None
